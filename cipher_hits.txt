@@ -1,9 +1,0 @@
-﻿C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\client\cliopt.hpp :: 106 :: #define OPENVPN_UNUSED_OPTIONS "UNKNOWN/UNSUPPORTED OPTIONS"
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\client\cliopt.hpp :: 696 :: "data-ciphers",    /* TODO: maybe add more special warning that checks it against our supported ciphers */
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\client\cliopt.hpp :: 697 :: "data-ciphers-fallback",
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\client\cliopt.hpp :: 1125 :: * the function will print them as unknown unsupported option(s) and
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\client\cliopt.hpp :: 1191 :: showUnusedOptionsByList(opt, settings_ignoreWithWarning, "Unsupported option (ignored)", false, errors);
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\client\remotelist.hpp :: 504 :: // unsupported options
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\options\continuation.hpp :: 232 :: OPENVPN_LOG("Unsupported optional options: " << string::join(unsupported_optional_options, ","));
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\server_api\handler_man.hpp :: 257 :: // single cipher standing in for v2's --data-ciphers-fallback.
-C:\Users\vjojh\Documents\Sandbox\Hide_VPN\.native_build\openvpn3\openvpn\ssl\proto.hpp :: 1189 :: * like --cipher AES-128-CBC on client and --data-ciphers "AES-128-CBC"

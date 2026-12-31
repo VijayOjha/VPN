@@ -1,7 +1,0 @@
-﻿243 :: // channel ciphertext chunks, so the final packet stays within the
-696 :: "data-ciphers",    /* TODO: maybe add more special warning that checks it against our supported ciphers */
-697 :: "data-ciphers-fallback",
-710 :: "ncp-ciphers",
-860 :: "show-ciphers",
-1508 :: cc->set_tls_cipher_list(config.clientconf.tlsCipherList);
-1509 :: cc->set_tls_ciphersuite_list(config.clientconf.tlsCiphersuitesList);

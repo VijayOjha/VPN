@@ -1,4 +1,0 @@
-﻿lib/arm64-v8a/libdatastore_shared_counter.so  7112
-lib/arm64-v8a/libovpn3core.so  9818784
-lib/x86_64/libdatastore_shared_counter.so  6224
-lib/x86_64/libovpn3core.so  10361280

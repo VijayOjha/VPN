@@ -1,7 +1,0 @@
-﻿tapping server at 540,671.5
-FreeVPN
-Disconnected
-CONNECT
-SERVER
-vpn711677985
-Japan ┬╖ 5 ms ┬╖ 294.83 Mbps

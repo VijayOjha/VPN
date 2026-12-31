@@ -1,11 +1,77 @@
-*.iml
-.gradle
-/local.properties
-.idea/
+# ==============================
+# Android & Gradle
+# ==============================
+.gradle/
+.kotlin/
 build/
+/local.properties
 captures/
 .externalNativeBuild
 .cxx
+
+# ==============================
+# IDE (Android Studio / IntelliJ)
+# ==============================
+.idea/
+*.iml
+
+# ==============================
+# Native build (generated artifacts only)
+# NOTE: native/CMakeLists.txt, native/build-android.ps1, native/jni/ are NOT ignored
 .native_build/
 .toolchain_tmp/
-native/*.log
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logcat_*.txt
+
+# ==============================
+# Crash dumps
+# ==============================
+tombstone_*.pb
+
+# ==============================
+# ADB / UI diagnostic dumps (project root)
+/ui_*.xml
+/ui.xml
+/ui_*_texts.txt
+/connect_flow.txt
+/task7d_flow.txt
+/routes_*.txt
+/logtags.txt
+/dialog_tap.txt
+/data_tree.txt
+/bounds_out.txt
+/intermediates_out.txt
+/native_so_inventory.txt
+/vpn_source.txt
+
+# ==============================
+# Build / diagnostic output (project root)
+/*_log.txt
+/*_done.txt
+/abi_*.txt
+/cipher_*.txt
+/deps_*.txt
+/adb_*.txt
+/apk_*.txt
+/step*_out.txt
+
+# ==============================
+# Temporary archives
+# ==============================
+*.zip
+*.tar
+*.gz
+*.7z
+
+# ==============================
+# Editor swap & backup files
+# ==============================
+*.swp
+*.swo
+*~
+*.bak
+*.tmp

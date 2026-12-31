@@ -20,7 +20,9 @@ import java.net.InetAddress
  *  - a repeated [establishTun] replaces the previous descriptor instead of
  *    leaking it,
  *  - callback bodies never throw: the core calls them from its worker thread,
- *    where an exception would escape into native code.
+ *    where an exception would escape into native code,
+ *  - the core's log lines are watched for a tight TUN-write error loop and
+ *    reported once per session through [onTunWriteStuck].
  */
 class OvpnTunnel(private val service: VpnService) : Ovpn3Callback {
 
@@ -29,6 +31,10 @@ class OvpnTunnel(private val service: VpnService) : Ovpn3Callback {
 
     /** Diagnostic lines from the core and from refused tun properties. */
     var onLog: ((String) -> Unit)? = null
+
+    /** Reports the core's tight TUN-write error loop once per session. Called
+      *  on the session's worker thread, so the handler must never throw. */
+    var onTunWriteStuck: (() -> Unit)? = null
 
     private val builder = service.Builder()
     private var descriptor: ParcelFileDescriptor? = null
@@ -39,6 +45,10 @@ class OvpnTunnel(private val service: VpnService) : Ovpn3Callback {
     /** Application-level IPv4 default-route guarantee; never duplicates a
      *  server-pushed 0.0.0.0/0. One instance per session. */
     private val defaultRoutePolicy = Ipv4DefaultRoutePolicy()
+
+    /** Counts the core's consecutive TUN write errors and reports the tight
+      *  write-error loop exactly once per session. */
+    private val tunWriteGuard = TunWriteErrorGuard()
 
     /** True while the tun descriptor is open. */
     val isEstablished: Boolean get() = descriptor != null
@@ -51,7 +61,11 @@ class OvpnTunnel(private val service: VpnService) : Ovpn3Callback {
     }
 
     override fun onLog(text: String) {
-        runCatching { onLog?.invoke(text) }
+        // Never throws into native code; the stuck report is best-effort too.
+        runCatching {
+            onLog?.invoke(text)
+            if (tunWriteGuard.accept(text)) onTunWriteStuck?.invoke()
+        }
     }
 
     override fun onTunLine(line: String) {

@@ -21,6 +21,9 @@ import com.freevpn.data.VpnRepositories
 import com.freevpn.data.model.ConnectionStatus
 import com.freevpn.data.vpn.ConfigPreparationStatus
 import com.freevpn.data.vpn.OpenvpnConfigPreparer
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +67,10 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * Cleanup: the native session is destroyed and the tun descriptor is closed
  * exactly once, off the main thread, in every exit path (disconnect, engine
- * failure, exhausted retries, unknown command, onDestroy).
+ * failure, exhausted retries, unknown command, onDestroy). A core that
+ * tight-loops failing TUN writes is detected through the tunnel's log stream
+ * and answered with one best-effort teardown per session
+ * ([handleTunWriteStuck]); its KDoc records the app-level ceiling.
  */
 class FreeVpnService : VpnService() {
 
@@ -100,6 +106,18 @@ class FreeVpnService : VpnService() {
     /** True once a CONNECTED session is deliberately left running; the command's
      *  unwinding must then not destroy it. */
     private var sessionLeftRunning = false
+
+    /** Handles whose stuck-TUN teardown has already been dispatched, so a
+      *  flooding worker is never asked to stop twice. */
+    private val stuckTeardownHandles = ConcurrentHashMap.newKeySet<Long>()
+
+    /** Daemon executor absorbing the blocking teardown of a stuck session:
+      *  destroy() joins the core's worker, which a wedged worker never leaves,
+      *  so that join must never run on the caller's thread. */
+    private val stuckTeardownExecutor: ExecutorService =
+        Executors.newCachedThreadPool { runnable ->
+            Thread(runnable, "freevpn-tun-stuck-teardown").apply { isDaemon = true }
+        }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -275,6 +293,10 @@ class FreeVpnService : VpnService() {
         }
         useSession(Session(sessionHandle, tunnel, CompletableDeferred()))
 
+        // The tunnel reports the core's tight TUN-write error loop from its own
+        // worker thread; the handler must never block that thread.
+        tunnel.onTunWriteStuck = { handleTunWriteStuck(sessionHandle, tunnel) }
+
         // connect() runs on the core's worker thread; the CONNECTED state is
         // published from the CONNECTION_INFO event, never assumed here.
         Ovpn3Engine.start(sessionHandle, candidate.configuration.orEmpty(), "", "")
@@ -431,6 +453,44 @@ class FreeVpnService : VpnService() {
         }.onFailure { Log.w(TAG, "Session teardown failed", it) }
     }
 
+    /**
+     * Best-effort answer to the core's tight TUN-write error loop, reported from
+     * the session's own worker thread: it must never block that thread, and
+     * destroy() -- which joins the worker -- hangs forever when the worker is
+     * wedged, so the teardown is dispatched to a daemon executor instead.
+     *
+     * Limitation: once the connect loop has torn a failed attempt down, the
+     * handle is gone from the native registry and every stop/destroy for it is
+     * a no-op, so a wedged worker cannot be force-stopped through this API.
+     *
+     * The core now bounds this itself: openvpn/tun/builder/client.hpp counts
+     * consecutive TUN read/write failures and, at the limit, halts the device
+     * and ends the session with a fatal TUN_HALT event -- which arrives here as
+     * an error event and is torn down through the connect command's normal
+     * path (destroy() joins the worker and now returns). This guard therefore
+     * remains only as a safety net for wedges the core does not bound.
+     */
+    private fun handleTunWriteStuck(handle: Long, tunnel: OvpnTunnel) {
+        // One dispatch per handle: a flooding worker is never asked twice.
+        if (!stuckTeardownHandles.add(handle)) return
+        val running = session
+        if (sessionLeftRunning && running?.handle == handle) {
+            // The live tunnel is healthy and deliberately left running: report
+            // the flood, but never tear a working session down.
+            Log.w(TAG, "TUN write loop reported on the live session ($handle); leaving it running")
+            return
+        }
+        Log.w(TAG, "TUN write loop on session $handle; dispatching best-effort teardown")
+        stuckTeardownExecutor.execute {
+            runCatching {
+                Ovpn3Engine.stop(handle)
+                // Joins the worker: returns when it exits, hangs when wedged.
+                Ovpn3Engine.destroy(handle)
+                tunnel.close()
+            }.onFailure { Log.w(TAG, "Stuck-session teardown failed", it) }
+        }
+    }
+
     /** Stops a start that will not produce a tunnel (unknown command, etc.). */
     private fun abandonStart() {
         stopForeground(Service.STOP_FOREGROUND_REMOVE)
@@ -443,6 +503,9 @@ class FreeVpnService : VpnService() {
         retryController.requestUserDisconnect()
         connectJob?.cancel()
         connectScope.cancel()
+        // Interrupt any hung stuck-session teardown so the service's death does
+        // not leave daemon threads blocked inside a destroy join.
+        stuckTeardownExecutor.shutdownNow()
         // Safety net: if a session is still held when the service is destroyed —
         // e.g. the service was torn down by the system before an awaited teardown
         // could finish — release the native session and tun descriptor here so the
