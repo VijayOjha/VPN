@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Illuminated Earth glow near the bottom of the home screen: wide radial
+    blue/cyan gradient fading to transparent. Purely decorative; drawn
+    behind the Earth horizon and server card.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="50%p"
+        android:centerColor="@color/earth_glow"
+        android:endColor="#00000000" />
+</shape>

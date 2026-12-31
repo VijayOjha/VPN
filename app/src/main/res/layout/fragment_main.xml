@@ -14,7 +14,7 @@
     <ImageView
         android:id="@+id/worldMapBackdrop"
         android:layout_width="match_parent"
-        android:layout_height="150dp"
+        android:layout_height="230dp"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/bg_world_map"
@@ -24,18 +24,27 @@
     <ImageView
         android:id="@+id/networkArcBackdrop"
         android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:layout_marginTop="24dp"
+        android:layout_height="230dp"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/bg_network_arcs"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Decorative illuminated Earth glow beneath the horizon -->
+    <ImageView
+        android:id="@+id/earthGlowBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_earth_glow"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
     <!-- Decorative glowing Earth horizon behind the server card -->
     <ImageView
         android:id="@+id/earthHorizonBackdrop"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
+        android:layout_height="150dp"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/bg_earth_horizon"
@@ -57,9 +66,9 @@
     <!-- App logo -->
     <ImageView
         android:id="@+id/appLogo"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginTop="16dp"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginTop="24dp"
         android:contentDescription="@string/logo_content_description"
         android:src="@drawable/ic_vpn_logo"
         app:layout_constraintTop_toTopOf="parent"
@@ -83,7 +92,7 @@
             android:layout_height="wrap_content"
             android:text="@string/app_brand_prefix"
             android:textColor="@color/text_primary"
-            android:textSize="26sp"
+            android:textSize="34sp"
             android:textStyle="bold" />
 
         <TextView
@@ -93,7 +102,7 @@
             android:layout_marginStart="6dp"
             android:text="@string/app_brand_accent"
             android:textColor="@color/accent"
-            android:textSize="26sp"
+            android:textSize="34sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -102,11 +111,11 @@
         android:id="@+id/taglineText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:letterSpacing="0.3"
+        android:layout_marginTop="8dp"
+        android:letterSpacing="0.25"
         android:text="@string/app_tagline"
         android:textColor="@color/accent_cyan"
-        android:textSize="11sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         app:layout_constraintTop_toBottomOf="@id/brandRow"
         app:layout_constraintStart_toStartOf="parent"
@@ -114,54 +123,75 @@
 
     <!-- Circular connection control zone: glow, static rings, rotating
          segments and the control itself, all centred -->
-    <FrameLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/connectionZone"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
+        android:clipChildren="false"
         app:layout_constraintTop_toBottomOf="@id/taglineText"
         app:layout_constraintBottom_toTopOf="@id/serverSelectorCard"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Soft pulsing glow behind everything -->
+        <!-- Soft pulsing glow behind everything; scales with the zone -->
         <ImageView
             android:id="@+id/orbitGlow"
-            android:layout_width="300dp"
-            android:layout_height="300dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/bg_connect_glow" />
+            android:src="@drawable/bg_connect_glow"
+            app:layout_constraintWidth_percent="0.95"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- Static concentric orbital rings -->
         <ImageView
             android:id="@+id/orbitRings"
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/bg_orbit_rings" />
+            android:src="@drawable/bg_orbit_rings"
+            app:layout_constraintWidth_percent="0.85"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- Rotating arc segments; spin speed follows the connection state -->
         <ImageView
             android:id="@+id/orbitSegments"
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/bg_orbit_segments" />
+            android:src="@drawable/bg_orbit_segments"
+            app:layout_constraintWidth_percent="0.80"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- The circular control itself; keeps the historic connectButton id -->
         <FrameLayout
             android:id="@+id/connectButton"
-            android:layout_width="230dp"
-            android:layout_height="230dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:background="@drawable/bg_connect_orbital"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="@string/connection_control_content_description">
+            android:contentDescription="@string/connection_control_content_description"
+            app:layout_constraintWidth_percent="0.72"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -172,8 +202,8 @@
 
                 <ImageView
                     android:id="@+id/connectionIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_vpn_logo" />
 
@@ -181,28 +211,28 @@
                     android:id="@+id/connectionStatusText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="@string/state_disconnected_title"
                     android:textAlignment="center"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/connectionHintText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:letterSpacing="0.15"
                     android:text="@string/state_disconnected_hint"
                     android:textAlignment="center"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
         </FrameLayout>
-    </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Glass server card -->
+    <!-- Glass server card: wide, left identity / right metrics split -->
     <LinearLayout
         android:id="@+id/serverSelectorCard"
         android:layout_width="match_parent"
@@ -212,22 +242,23 @@
         android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="18dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
         <ImageView
             android:id="@+id/serverLocationIcon"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:contentDescription="@string/server_location_content_description"
             android:src="@drawable/ic_location_marker" />
 
+        <!-- Left side: section label + server name -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -238,20 +269,46 @@
                 android:letterSpacing="0.2"
                 android:text="@string/server_section_label"
                 android:textColor="@color/accent_cyan"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/selectedServerText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/server_not_selected"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Decorative divider between identity and metrics -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="@color/surface_border"
+            android:importantForAccessibility="no" />
+
+        <!-- Right side: country + ping/speed metrics -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/serverCountryText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/serverDetailText"
@@ -264,16 +321,5 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/serverCountryText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            tools:text="DE Germany" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

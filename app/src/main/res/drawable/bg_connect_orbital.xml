@@ -1,22 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Central circular connection control.
-    Layer 1: neon-green -> electric-cyan gradient ring.
-    Layer 2: dark translucent centre inset inside the ring.
+    Central circular connection control, target design:
+    1. Neon green -> electric cyan gradient outer ring (dominant).
+    2. Dark gap that gives the ring visual thickness.
+    3. Dark translucent centre.
+    4-5. Thin concentric cyan borders (inner orbit lines).
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer neon gradient ring -->
     <item>
         <shape android:shape="oval">
             <gradient
                 android:type="linear"
+                android:angle="45"
                 android:startColor="@color/accent"
-                android:endColor="@color/accent_cyan"
-                android:angle="45" />
+                android:endColor="@color/accent_cyan" />
         </shape>
     </item>
-    <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
+    <!-- Dark ring gap -->
+    <item android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="10dp">
         <shape android:shape="oval">
-            <solid android:color="@color/elevated_surface" />
+            <solid android:color="@color/screen_background" />
+        </shape>
+    </item>
+    <!-- Dark translucent centre -->
+    <item android:left="26dp" android:top="26dp" android:right="26dp" android:bottom="26dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/glass_surface" />
+        </shape>
+    </item>
+    <!-- Thin concentric cyan border just inside the gradient ring -->
+    <item android:left="17dp" android:top="17dp" android:right="17dp" android:bottom="17dp">
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="@color/orbit_line" />
+        </shape>
+    </item>
+    <!-- Second faint inner concentric border -->
+    <item android:left="34dp" android:top="34dp" android:right="34dp" android:bottom="34dp">
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="@color/glow_cyan" />
         </shape>
     </item>
 </layer-list>

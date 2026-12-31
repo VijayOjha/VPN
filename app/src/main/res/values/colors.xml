@@ -21,4 +21,5 @@
     <color name="glow_cyan">#3300CFFF</color>
     <color name="orbit_line">#2600CFFF</color>
     <color name="card_border">#4D00CFFF</color>
+    <color name="earth_glow">#2600CFFF</color>
 </resources>

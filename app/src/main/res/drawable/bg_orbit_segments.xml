@@ -1,39 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Rotating orbital segment ring: broken cyan/green arcs on a circle of
-    radius 43 (viewport 100x100, centre 50,50). The arcs slowly rotate around
-    the circular control and act as the progress indicator while a connection
-    attempt is in flight (rotation speeds up per connection state).
-
-    Arc endpoints (verified on the circle):
-      A: (87.24, 28.50) -> (64.72, 9.59)   cyan, upper-right
-      B: (12.76, 71.50) -> (35.28, 90.41)  cyan, lower-left
-      C: (77.64, 82.93) -> (92.35, 57.48)  green, lower-right
+    Rotating neon arc segments around the circular control (animated by
+    MainFragment). Arc radii (47) are sized so the segments stay visible
+    OUTSIDE the enlarged connect button.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="260dp"
-    android:height="260dp"
+    android:width="300dp"
+    android:height="300dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
-    <!-- Cyan arc: upper-right facet -->
+    <!-- Top-right cyan arc -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="@color/accent_cyan"
-        android:strokeWidth="1.2"
+        android:strokeWidth="1.4"
         android:strokeLineCap="round"
-        android:pathData="M87.24,28.5 a43,43 0 0,0 -22.52,-18.91" />
-    <!-- Cyan arc: lower-left facet -->
+        android:pathData="M90.70,26.50 a47,47 0 0,0 -24.63,-20.67" />
+    <!-- Bottom-left cyan arc -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="@color/accent_cyan"
-        android:strokeWidth="1.2"
+        android:strokeWidth="1.4"
         android:strokeLineCap="round"
-        android:pathData="M12.76,71.5 a43,43 0 0,0 22.52,18.91" />
-    <!-- Green arc: lower-right facet -->
+        android:pathData="M9.30,73.50 a47,47 0 0,0 24.63,20.67" />
+    <!-- Bottom-right green arc -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="@color/accent"
-        android:strokeWidth="1.2"
+        android:strokeWidth="1.4"
         android:strokeLineCap="round"
-        android:pathData="M77.64,82.93 a43,43 0 0,0 14.71,-25.45" />
+        android:pathData="M80.21,85.99 a47,47 0 0,0 16.07,-27.83" />
 </vector>

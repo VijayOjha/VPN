@@ -1,26 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Thin concentric orbital rings around the circular control (static).
-    Two faint cyan circles and one faint green circle at different radii.
+    Thin concentric orbit rings around the circular control (static).
+    Radii are chosen so the rings stay visible OUTSIDE the enlarged
+    connect button (button occupies ~85% of this image's width).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="260dp"
-    android:height="260dp"
+    android:width="300dp"
+    android:height="300dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
+    <!-- Outer faint cyan orbit -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/orbit_line"
+        android:strokeWidth="0.9"
+        android:pathData="M50,1.5 a48.5,48.5 0 1,1 -0.1,0 Z" />
+    <!-- Mid cyan orbit -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="@color/orbit_line"
         android:strokeWidth="0.6"
-        android:pathData="M50,4 a46,46 0 1,1 -0.1,0 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="@color/orbit_line"
-        android:strokeWidth="0.4"
-        android:pathData="M50,10 a40,40 0 1,1 -0.1,0 Z" />
+        android:pathData="M50,5 a45,45 0 1,1 -0.1,0 Z" />
+    <!-- Green accent orbit between them -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="@color/glow_green"
         android:strokeWidth="0.5"
-        android:pathData="M50,16 a34,34 0 1,1 -0.1,0 Z" />
+        android:pathData="M50,3.5 a46.5,46.5 0 1,1 -0.1,0 Z" />
 </vector>

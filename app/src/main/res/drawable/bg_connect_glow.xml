@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Soft outer glow behind the circular control: radial gradient fading from
-    a faint green/cyan tint to transparent. Its alpha is gently pulsed while
-    the screen is visible.
+    Soft glow behind the circular control: wide cyan halo plus a tighter
+    green core, both radial gradients fading to transparent. The alpha is
+    gently pulsed by MainFragment while the screen is visible.
 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <gradient
-        android:type="radial"
-        android:gradientRadius="50%p"
-        android:centerColor="@color/glow_green"
-        android:endColor="#00000000" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wide cyan halo -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="50%p"
+                android:centerColor="@color/glow_cyan"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <!-- Tighter green core -->
+    <item android:left="40dp" android:top="40dp" android:right="40dp" android:bottom="40dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="50%p"
+                android:centerColor="@color/glow_green"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>
