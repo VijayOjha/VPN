@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Required to fetch the publicly published server list.
+        VPN connectivity permissions (added with the VPN service task):
+        FOREGROUND_SERVICE keeps the tunnel alive while the app is used,
+        FOREGROUND_SERVICE_DATA_SYNC is required when targeting Android 14,
+        and POST_NOTIFICATIONS is the Android 13+ runtime permission for the
+        status notification. BIND_VPN_SERVICE on the service below restricts
+        it to the system VPN framework.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FreeVPN">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            OpenVPN 3 VPN service. The system VPN framework binds it through
+            the standard android.net.VpnService intent filter (required for
+            VpnService.prepare and the consent flow to resolve it). The
+            BIND_VPN_SERVICE permission ensures only the system framework can
+            bind it, so exported="true" is safe and matches the official VPN
+            samples. The dataSync foreground type matches the permission above.
+        -->
+        <service
+            android:name=".vpn.FreeVpnService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="dataSync">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>

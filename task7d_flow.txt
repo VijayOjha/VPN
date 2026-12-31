@@ -1,0 +1,123 @@
+﻿
+=== Task 7D end-to-end flow ===
+--- baseline ---
+8.8.8.8 via 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 
+    cache 
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=255 time=20.9 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=255 time=18.3 ms
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 18.382/19.660/20.938/1.278 ms
+public IP before: 183.83.137.244
+home texts: FreeVPN | Disconnected | CONNECT | SERVER | public-vpn-182 | Japan · 17 ms · 1496.98 Mbps
+server list loaded: True
+country filter Japan applied: True
+target row visible: True
+home after selection: FreeVPN | Disconnected | CONNECT | SERVER | public-vpn-182 | Japan · 17 ms · 1496.98 Mbps
+consent dialog shown: False
+status after connect attempt: Error
+--- logcat FreeVPNService ---
+--------- beginning of main
+12-30 14:42:41.955 22380 22791 D FreeVPNService: OpenVPN core 3.12_git:master android x86_64 64-bit
+12-30 14:42:41.956 22380 22791 D FreeVPNService: Frame=512/2112/512 control-channel-payload=1170
+12-30 14:42:41.959 22380 22791 D FreeVPNService: NOTE: This configuration contains options that were not used:
+12-30 14:42:41.959 22380 22791 D FreeVPNService: Unsupported option (ignored)
+12-30 14:42:41.959 22380 22791 D FreeVPNService: 0 [data-ciphers] [AES-128-CBC]
+12-30 14:42:41.960 22380 22791 D FreeVPNService: 1 [resolv-retry] [infinite]
+12-30 14:42:41.960 22380 22791 D FreeVPNService: 2 [persist-key]
+12-30 14:42:41.960 22380 22791 D FreeVPNService: 3 [persist-tun]
+12-30 14:42:41.962 22380 22791 D FreeVPNService: Contacting 219.100.37.177:443 via TCP
+12-30 14:42:42.098 22380 22791 D FreeVPNService: Connecting to [219.100.37.177]:443 (219.100.37.177) via TCP
+12-30 14:42:42.599 22380 22791 D FreeVPNService: Tunnel Options:V4,dev-type tun,link-mtu 1559,tun-mtu 1500,proto TCPv4_CLIENT,cipher AES-128-CBC,auth SHA1,keysize 128,key-method 2,tls-client
+12-30 14:42:42.599 22380 22791 D FreeVPNService: Creds: UsernameEmpty/PasswordEmpty
+12-30 14:42:42.600 22380 22791 D FreeVPNService: Sending Peer Info:
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_VER=3.12_git:master
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_PLAT=android
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_NCP=2
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_TCPNL=1
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_PROTO=8094
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_MTU=1600
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_CIPHERS=AES-128-GCM:AES-192-GCM:AES-256-GCM:CHACHA20-POLY1305
+12-30 14:42:42.600 22380 22791 D FreeVPNService: IV_AUTO_SESS=1
+12-30 14:42:42.600 22380 22791 D FreeVPNService: 
+12-30 14:42:42.862 22380 22791 D FreeVPNService: TLS Handshake: peer certificate: CN=opengw.net, 2048 bit RSA, cipher: TLS_AES_256_GCM_SHA384         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(256)            Mac=AEAD, key-agreement: x25519
+12-30 14:42:42.866 22380 22791 D FreeVPNService: Session is ACTIVE
+12-30 14:42:42.866 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:43.869 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:45.871 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:48.875 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:48.952 22380 22791 D FreeVPNService: Clearing session-id
+12-30 14:42:48.952 22380 22791 D FreeVPNService: AUTH_FAILED
+12-30 14:42:48.953 22380 22380 W FreeVPNService: Engine error (AUTH_FAILED): 
+--- route after connect ---
+10.0.2.0/24 dev wlan0 proto kernel scope link src 10.0.2.16 
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 
+8.8.8.8 via 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 
+    cache 
+public IP after: 183.83.137.244 (changed vs baseline: False)
+--- ping through tunnel ---
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=255 time=18.1 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=255 time=18.1 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=255 time=19.1 ms
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 18.121/18.477/19.179/0.520 ms
+--- DNS resolution + HTTP through tunnel ---
+PING ifconfig.me (34.160.111.145) 56(84) bytes of data.
+64 bytes from 145.111.160.34.bc.googleusercontent.com (34.160.111.145): icmp_seq=1 ttl=255 time=19.7 ms
+
+--- ifconfig.me ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 19.768/19.768/19.768/0.000 ms
+--- route after disconnect ---
+10.0.2.0/24 dev wlan0 proto kernel scope link src 10.0.2.16 
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 
+8.8.8.8 via 10.0.2.2 dev wlan0 table 1016 src 10.0.2.16 uid 2000 
+    cache 
+public IP after disconnect: 183.83.137.244 (restored: True)
+--- logcat tail (teardown) ---
+12-30 14:42:42.600 22380 22791 D FreeVPNService: 
+12-30 14:42:42.862 22380 22791 D FreeVPNService: TLS Handshake: peer certificate: CN=opengw.net, 2048 bit RSA, cipher: TLS_AES_256_GCM_SHA384         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(256)            Mac=AEAD, key-agreement: x25519
+12-30 14:42:42.866 22380 22791 D FreeVPNService: Session is ACTIVE
+12-30 14:42:42.866 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:43.869 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:45.871 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:48.875 22380 22791 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:42:48.952 22380 22791 D FreeVPNService: Clearing session-id
+12-30 14:42:48.952 22380 22791 D FreeVPNService: AUTH_FAILED
+12-30 14:42:48.953 22380 22380 W FreeVPNService: Engine error (AUTH_FAILED): 
+12-30 14:42:59.870 22380 23063 D FreeVPNService: OpenVPN core 3.12_git:master android x86_64 64-bit
+12-30 14:42:59.872 22380 23063 D FreeVPNService: Frame=512/2112/512 control-channel-payload=1170
+12-30 14:42:59.873 22380 23063 D FreeVPNService: NOTE: This configuration contains options that were not used:
+12-30 14:42:59.873 22380 23063 D FreeVPNService: Unsupported option (ignored)
+12-30 14:42:59.873 22380 23063 D FreeVPNService: 0 [data-ciphers] [AES-128-CBC]
+12-30 14:42:59.873 22380 23063 D FreeVPNService: 1 [resolv-retry] [infinite]
+12-30 14:42:59.873 22380 23063 D FreeVPNService: 2 [persist-key]
+12-30 14:42:59.873 22380 23063 D FreeVPNService: 3 [persist-tun]
+12-30 14:42:59.874 22380 23063 D FreeVPNService: Contacting 219.100.37.177:443 via TCP
+12-30 14:43:00.011 22380 23063 D FreeVPNService: Connecting to [219.100.37.177]:443 (219.100.37.177) via TCP
+12-30 14:43:00.514 22380 23063 D FreeVPNService: Tunnel Options:V4,dev-type tun,link-mtu 1559,tun-mtu 1500,proto TCPv4_CLIENT,cipher AES-128-CBC,auth SHA1,keysize 128,key-method 2,tls-client
+12-30 14:43:00.515 22380 23063 D FreeVPNService: Creds: UsernameEmpty/PasswordEmpty
+12-30 14:43:00.515 22380 23063 D FreeVPNService: Sending Peer Info:
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_VER=3.12_git:master
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_PLAT=android
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_NCP=2
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_TCPNL=1
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_PROTO=8094
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_MTU=1600
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_CIPHERS=AES-128-GCM:AES-192-GCM:AES-256-GCM:CHACHA20-POLY1305
+12-30 14:43:00.515 22380 23063 D FreeVPNService: IV_AUTO_SESS=1
+12-30 14:43:00.515 22380 23063 D FreeVPNService: 
+12-30 14:43:00.774 22380 23063 D FreeVPNService: TLS Handshake: peer certificate: CN=opengw.net, 2048 bit RSA, cipher: TLS_AES_256_GCM_SHA384         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(256)            Mac=AEAD, key-agreement: x25519
+12-30 14:43:00.774 22380 23063 D FreeVPNService: Session is ACTIVE
+12-30 14:43:00.774 22380 23063 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:43:01.777 22380 23063 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:43:03.780 22380 23063 D FreeVPNService: Sending PUSH_REQUEST to server...
+12-30 14:43:06.774 22380 23063 D FreeVPNService: Clearing session-id
+12-30 14:43:06.774 22380 23063 D FreeVPNService: AUTH_FAILED
+12-30 14:43:06.776 22380 22380 W FreeVPNService: Engine error (AUTH_FAILED): 
+=== flow complete ===

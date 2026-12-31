@@ -1,0 +1,11 @@
+﻿C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\merged_native_libs\debug\mergeDebugNativeLibs\out\lib\arm64-v8a\libdatastore_shared_counter.so  7112  12/29/2026 18:42:20
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\merged_native_libs\debug\mergeDebugNativeLibs\out\lib\arm64-v8a\libovpn3core.so  47080200  12/29/2026 18:42:20
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\merged_native_libs\debug\mergeDebugNativeLibs\out\lib\armeabi-v7a\libdatastore_shared_counter.so  4416  12/29/2026 18:42:21
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\merged_native_libs\debug\mergeDebugNativeLibs\out\lib\x86\libdatastore_shared_counter.so  5148  12/29/2026 18:42:21
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\merged_native_libs\debug\mergeDebugNativeLibs\out\lib\x86_64\libdatastore_shared_counter.so  6224  12/29/2026 18:42:21
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\stripped_native_libs\debug\stripDebugDebugSymbols\out\lib\arm64-v8a\libdatastore_shared_counter.so  7112  12/29/2026 00:43:38
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\stripped_native_libs\debug\stripDebugDebugSymbols\out\lib\arm64-v8a\libovpn3core.so  9818784  12/29/2026 18:42:21
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\stripped_native_libs\debug\stripDebugDebugSymbols\out\lib\armeabi-v7a\libdatastore_shared_counter.so  4416  12/29/2026 00:43:38
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\stripped_native_libs\debug\stripDebugDebugSymbols\out\lib\x86\libdatastore_shared_counter.so  5148  12/29/2026 00:43:38
+C:\Users\vjojh\Documents\Sandbox\Hide_VPN\app\build\intermediates\stripped_native_libs\debug\stripDebugDebugSymbols\out\lib\x86_64\libdatastore_shared_counter.so  6224  12/29/2026 00:43:38
+MISSING: app\build\intermediates\packaged_debug_native_libs

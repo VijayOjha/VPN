@@ -1,0 +1,18 @@
+﻿tapped CONNECT: True
+tapped consent OK: False
+--- UI after connect ---
+Wed, Dec 30
+Play Store
+Gmail
+Photos
+YouTube
+Phone
+Messages
+Chrome
+--- logcat FreeVPNService ---
+--------- beginning of main
+12-30 01:00:06.931  4484  4484 W FreeVPNService: Refusing to connect: No OpenVPN configuration was published for this server.
+--- ip route v4 ---
+10.0.2.0/24 dev wlan0 proto kernel scope link src 10.0.2.16 
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 
+--- ip -6 route ---

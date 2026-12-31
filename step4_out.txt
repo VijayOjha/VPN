@@ -1,0 +1,9 @@
+﻿FreeVPN
+Connection error
+CONNECT
+SERVER
+vpn711677985
+Japan ┬╖ 5 ms ┬╖ 294.83 Mbps
+--------- beginning of main
+12-29 19:09:42.415  2507  2507 E FreeVPNService: Native OpenVPN 3 core unavailable
+2507

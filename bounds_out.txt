@@ -1,0 +1,4 @@
+﻿CONNECT bounds=[330,1193][750,1613] center=540,1403
+Tap to choose a server bounds=[95,2223][418,2266] center=256.5,2244.5
+SERVER bounds=[95,2101][214,2144] center=154.5,2122.5
+Disconnected bounds=[386,663][694,746] center=540,704.5

@@ -1,0 +1,3 @@
+﻿arm64-android
+vcpkg
+x64-windows

@@ -1,0 +1,6 @@
+﻿text="FreeVPN"
+text="Disconnected"
+text="CONNECT"
+text="SERVER"
+text="vpn711677985"
+text="Japan · Not in the current published list"

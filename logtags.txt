@@ -1,0 +1,6 @@
+﻿FreeVpnService.kt:83: Log.w(TAG, "Refusing to connect: $reason")
+FreeVpnService.kt:99: sessionTunnel.onLog = { text -> Log.d(TAG, text) }
+FreeVpnService.kt:105: Log.e(TAG, "Native OpenVPN 3 core unavailable")
+FreeVpnService.kt:130: Log.w(TAG, "Engine error ($name): $info")
+FreeVpnService.kt:179: }.onFailure { Log.w(TAG, "Session teardown failed", it) }
+FreeVpnService.kt:261: private const val TAG = "FreeVPNService"

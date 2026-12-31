@@ -1,0 +1,1 @@
+﻿C:\Users\vjojh\Documents\Sandbox\Hide_VPN\native\build\arm64-v8a\libovpn3core.so  47080200  12/29/2026 18:41:26

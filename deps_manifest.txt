@@ -1,0 +1,1 @@
+﻿{"name":"openvpn3-android-deps","version-string":"1","dependencies":["asio","fmt","jsoncpp","lz4","openssl","xxhash"]}
