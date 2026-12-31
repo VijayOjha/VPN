@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FreeVPN</string>
+    <string name="app_name">Velytrix VPN</string>
+    <string name="app_tagline">CONNECT BEYOND BOUNDARIES</string>
+    <string name="app_brand_prefix">Velytrix</string>
+    <string name="app_brand_accent">VPN</string>
 
     <string name="status_disconnected">Disconnected</string>
     <string name="status_connecting">Connecting…</string>
@@ -19,7 +22,22 @@
     <string name="select_server_hint">Tap to choose a server</string>
 
     <string name="settings">Settings</string>
-    <string name="logo_content_description">FreeVPN logo</string>
+    <string name="logo_content_description">Velytrix VPN logo</string>
+
+    <!-- Home-screen circular connection control (presentation only; the
+         service remains the single source of truth via ConnectionStatus) -->
+    <string name="state_disconnected_title">DISCONNECTED</string>
+    <string name="state_disconnected_hint">TAP TO CONNECT</string>
+    <string name="state_connecting_title">CONNECTING…</string>
+    <string name="state_connecting_hint" />
+    <string name="state_connected_title">CONNECTED</string>
+    <string name="state_connected_hint">TAP TO DISCONNECT</string>
+    <string name="state_disconnecting_title">DISCONNECTING…</string>
+    <string name="state_disconnecting_hint" />
+    <string name="state_error_title">CONNECTION FAILED</string>
+    <string name="state_error_hint">TAP TO RETRY</string>
+    <string name="connection_control_content_description">VPN connection control</string>
+    <string name="server_location_content_description">Server location</string>
 
     <string name="feature_not_available_yet">This feature is not available yet</string>
 

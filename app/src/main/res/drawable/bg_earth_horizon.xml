@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Glowing Earth horizon near the bottom of the home screen: a cyan arc with
+    a fainter outer arc and three glowing nodes sitting on it. Decorative.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="90dp"
+    android:viewportWidth="360"
+    android:viewportHeight="90">
+    <!-- Main horizon arc (quadratic through apex 180,51) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/accent_cyan"
+        android:strokeWidth="1.2"
+        android:pathData="M-20,96 Q180,6 380,96" />
+    <!-- Fainter outer arc -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/orbit_line"
+        android:strokeWidth="0.8"
+        android:pathData="M-40,104 Q180,26 400,104" />
+    <!-- Nodes on the main arc: (80,62), (180,51), (280,62) -->
+    <path
+        android:fillColor="@color/glow_green"
+        android:pathData="M75,62 a5,5 0 1,1 10,0 a5,5 0 1,1 -10,0 Z" />
+    <path
+        android:fillColor="@color/glow_cyan"
+        android:pathData="M175,51 a5,5 0 1,1 10,0 a5,5 0 1,1 -10,0 Z" />
+    <path
+        android:fillColor="@color/glow_green"
+        android:pathData="M275,62 a5,5 0 1,1 10,0 a5,5 0 1,1 -10,0 Z" />
+    <path
+        android:fillColor="@color/accent"
+        android:pathData="M78.2,62 a1.8,1.8 0 1,1 3.6,0 a1.8,1.8 0 1,1 -3.6,0 Z" />
+    <path
+        android:fillColor="@color/accent_cyan"
+        android:pathData="M178.2,51 a1.8,1.8 0 1,1 3.6,0 a1.8,1.8 0 1,1 -3.6,0 Z" />
+    <path
+        android:fillColor="@color/accent"
+        android:pathData="M278.2,62 a1.8,1.8 0 1,1 3.6,0 a1.8,1.8 0 1,1 -3.6,0 Z" />
+</vector>

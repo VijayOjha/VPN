@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Central circular connection control.
+    Layer 1: neon-green -> electric-cyan gradient ring.
+    Layer 2: dark translucent centre inset inside the ring.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="linear"
+                android:startColor="@color/accent"
+                android:endColor="@color/accent_cyan"
+                android:angle="45" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/elevated_surface" />
+        </shape>
+    </item>
+</layer-list>

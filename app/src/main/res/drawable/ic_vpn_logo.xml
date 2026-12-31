@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Velytrix VPN brand symbol: geometric shield with a check mark.
+    Filled neon-green shield body with a subtle cyan inner edge and a dark
+    check mark, matching the futuristic privacy identity.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="72dp"
     android:height="72dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Shield body -->
+    <!-- Shield body (neon green) -->
     <path
         android:fillColor="@color/accent"
         android:pathData="M12,1.75 L4.5,4.6 V10.2 c0,4.6 3.1,8.4 7.5,10.35 4.4,-1.95 7.5,-5.75 7.5,-10.35 V4.6 Z" />
-    <!-- Inner check mark -->
+    <!-- Inner check mark (deep navy so it reads on the green body) -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="@color/screen_background"
@@ -16,4 +21,11 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M8.6,11.6 L11,14 L15.4,9.2" />
+    <!-- Cyan geometric accent edge along the shield's upper-left facet -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/accent_cyan"
+        android:strokeWidth="0.7"
+        android:strokeLineCap="round"
+        android:pathData="M12,1.75 L4.5,4.6 V8" />
 </vector>

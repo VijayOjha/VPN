@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Soft outer glow behind the circular control: radial gradient fading from
+    a faint green/cyan tint to transparent. Its alpha is gently pulsed while
+    the screen is visible.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="50%p"
+        android:centerColor="@color/glow_green"
+        android:endColor="#00000000" />
+</shape>
