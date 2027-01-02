@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -27,6 +28,12 @@ import com.freevpn.databinding.FragmentMainBinding
 import kotlinx.coroutines.launch
 
 import com.freevpn.data.model.VpnServer
+import androidx.core.view.doOnLayout
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 
 /**
  * The FreeVPN home screen.
@@ -58,6 +65,9 @@ class MainFragment : Fragment() {
 
     /** Last status rendered; used for the one-shot confirmation pop. */
     private var lastRenderedStatus: ConnectionStatus? = null
+
+    /** Anchored adaptive banner shown below the server card; null before load. */
+    private var bannerAdView: AdView? = null
 
     private companion object {
         /** Slow idle drift of the orbital segments. */
@@ -114,6 +124,10 @@ class MainFragment : Fragment() {
         // notification can be shown; never assumed granted, never crashes on denial.
         requestNotificationPermissionIfNeeded()
 
+        // AdMob: anchored adaptive banner below the server card. Purely additive;
+        // it never touches the connection control or server-selection flow.
+        setupBanner()
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state -> render(state) }
@@ -162,28 +176,18 @@ class MainFragment : Fragment() {
         binding.selectedServerText.text = server?.displayName
             ?: getString(R.string.server_not_selected)
 
-        // Country line from the published country code/name; hidden when absent.
-        if (server != null && server.country.isNotBlank()) {
-            binding.serverCountryText.text = countryLabel(server)
-            binding.serverCountryText.visibility = View.VISIBLE
-        } else {
-            binding.serverCountryText.visibility = View.GONE
-        }
-
-        val detail = server?.let { describe(it) } ?: getString(R.string.select_server_hint)
-        binding.serverDetailText.text = if (server != null && state.selectedServerUnavailable) {
-            "$detail · ${getString(R.string.server_not_in_published_list)}"
-        } else {
-            detail
-        }
+        // The detail line carries only the published ping and speed; session
+        // counts and other figures are left out so the card stays uncluttered.
+        binding.serverDetailText.text = server?.let { describe(it) }
+            ?: getString(R.string.select_server_hint)
     }
 
     /**
      * Summarises the selected server for the SERVER card.
      *
-     * Only values that were actually published are shown; anything missing is
-     * omitted rather than guessed. The country has its own card field, so it
-     * is not repeated in the detail line.
+     * Shows only the published ping and speed; session counts and any other
+     * figures are left out so the card stays uncluttered. Values that were
+     * not published are omitted rather than guessed.
      */
     private fun describe(server: VpnServer): String {
         val parts = mutableListOf<String>()
@@ -191,7 +195,6 @@ class MainFragment : Fragment() {
         server.speedMbps?.let {
             parts += getString(R.string.server_speed_format, String.format(java.util.Locale.getDefault(), "%.2f", it))
         }
-        server.vpnSessions?.let { parts += getString(R.string.server_sessions_format, it.toString()) }
         if (parts.isEmpty()) return server.displayName
         return parts.joinToString(" · ")
     }
@@ -219,24 +222,6 @@ class MainFragment : Fragment() {
         ConnectionStatus.CONNECTED -> R.color.accent
         ConnectionStatus.ERROR -> R.color.error
         else -> R.color.text_primary
-    }
-
-    /**
-     * Country line for the server card: flag emoji derived from the published
-     * country code when it is a well-formed two-letter code, followed by the
-     * published country name. Nothing is invented when neither is present.
-     */
-    private fun countryLabel(server: VpnServer): String {
-        val code = server.countryCode
-        if (code != null && code.length == 2 && code.all { it.isLetter() }) {
-            val builder = StringBuilder()
-            for (c in code.uppercase()) {
-                builder.appendCodePoint(0x1F1E6 + (c - 'A'))
-            }
-            builder.append(' ').append(server.country)
-            return builder.toString()
-        }
-        return server.country
     }
 
     /** Spins the orbital segment ring faster while a connection attempt runs. */
@@ -331,9 +316,64 @@ class MainFragment : Fragment() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        bannerAdView?.resume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        bannerAdView?.pause()
+    }
+
+    /**
+     * Anchored adaptive banner below the server card. Sized from the banner's
+     * measured width once laid out, resumed/paused with the view lifecycle and
+     * destroyed with it. Collapsed when the ad cannot load so no blank space is
+     * left between the server card and the bottom of the screen.
+     */
+    private fun setupBanner() {
+        // Built programmatically so the size can be the runtime-computed
+        // anchored adaptive size. The XML only declares an empty container
+        // (its id is kept so existing constraints still resolve); an XML
+        // <AdView> would require adSize/adUnitId attributes at inflation.
+        val container = binding.adView
+        val adView = AdView(requireContext())
+        bannerAdView = adView
+        container.addView(
+            adView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+        adView.adUnitId = getString(R.string.admob_banner_unit_id)
+        adView.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                adView.visibility = View.VISIBLE
+            }
+            override fun onAdFailedToLoad(loadAdError: LoadAdError) {
+                // Leave no blank gap when the banner can't load.
+                adView.visibility = View.GONE
+            }
+        }
+        container.doOnLayout {
+            val widthDp = (container.width / resources.displayMetrics.density).toInt()
+            // getCurrentOrientationAnchoredAdaptiveBannerAdSize is @NonNull in
+            // play-services-ads 23.6.0, so no null guard is needed here.
+            val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                requireContext(), widthDp,
+            )
+            adView.setAdSize(adSize)
+            adView.loadAd(AdRequest.Builder().build())
+        }
+    }
+
     override fun onDestroyView() {
         // Decorative animations must not outlive their views.
         stopDecorativeAnimations()
+        bannerAdView?.destroy()
+        bannerAdView = null
         // The VPN service is intentionally NOT stopped here: tearing down the
         // view (rotation, navigation) must not kill a running tunnel.
         super.onDestroyView()

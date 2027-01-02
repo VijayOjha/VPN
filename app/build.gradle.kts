@@ -76,6 +76,10 @@ dependencies {
     // Persists the selected server's identity across restarts (file-backed,
     // app-private; no other persistence mechanism existed in the project).
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    // Google Mobile Ads (AdMob). Pinned to the 23.x line — the last release that
+    // is compileSdk-34 safe (24.x/25.x raise the required compileSdk). Resolved
+    // from google() declared in settings.gradle.kts; Maven Central 404s for it.
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
 
     testImplementation("junit:junit:4.13.2")
 }

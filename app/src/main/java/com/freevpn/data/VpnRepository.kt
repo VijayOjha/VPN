@@ -26,6 +26,10 @@ import kotlinx.coroutines.withContext
  * cannot be matched against the freshly fetched list, the selection is marked
  * unavailable instead of being silently replaced by some other server.
  *
+ * The published list comes from [source] plus any [extraSources]; each is fetched
+ * independently so one failing source is isolated, and duplicate ids are merged
+ * once. With no extra sources the behaviour matches a single published list.
+ *
  * @param selectionStore persistence for the selected identity; when null the
  *   selection stays in memory only (used by tests and flows that opt out).
  * @param historyStore persistence of failures observed on this device; when null
@@ -33,6 +37,7 @@ import kotlinx.coroutines.withContext
  */
 class VpnRepository(
     private val source: PublicServerSource = VpnGateSource(),
+    private val extraSources: List<PublicServerSource> = emptyList(),
     private val parser: VpnServerParser = VpnServerParser,
     private val selectionStore: SelectedServerStore? = null,
     private val historyStore: ConnectionHistoryStore? = null,
@@ -126,24 +131,42 @@ class VpnRepository(
     }
 
     /**
-     * Fetches and validates the published server list.
+     * Fetches and validates the published list from [source] plus [extraSources].
      *
-     * An empty published list is reported as [ServerListResult.Empty] rather
-     * than as a failure, so the UI can distinguish "nothing published" from
-     * "the request failed".
+     * Each source is fetched independently, so one failing source is isolated and
+     * the others still contribute; duplicate ids are merged once. An empty
+     * published list is reported as [ServerListResult.Empty] rather than as a
+     * failure, so the UI can distinguish "nothing published" from "the request
+     * failed".
      */
     suspend fun refreshServers(): ServerListResult = withContext(Dispatchers.IO) {
-        try {
-            val servers = parser.parse(source.fetchRawList())
-            publishedServers = servers
-            if (servers.isEmpty()) ServerListResult.Empty else ServerListResult.Success(servers)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            ServerListResult.Failure(
-                error.message?.takeIf { it.isNotBlank() } ?: "Could not load the server list"
+        val sources = listOf(source) + extraSources
+        val servers = mutableListOf<VpnServer>()
+        var anySucceeded = false
+        var lastError: Exception? = null
+
+        for (candidate in sources) {
+            try {
+                servers += parser.parse(candidate.fetchRawList())
+                anySucceeded = true
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                lastError = error
+            }
+        }
+
+        if (!anySucceeded) {
+            return@withContext ServerListResult.Failure(
+                lastError?.message?.takeIf { it.isNotBlank() } ?: "Could not load the server list"
             )
         }
+
+        // A single source keeps its own parse order; several sources are merged
+        // and de-duplicated by id so a repeated entry is not selected twice.
+        val merged = if (sources.size == 1) servers else servers.distinctBy { it.id }
+        publishedServers = merged
+        if (merged.isEmpty()) ServerListResult.Empty else ServerListResult.Success(merged)
     }
 
     /**

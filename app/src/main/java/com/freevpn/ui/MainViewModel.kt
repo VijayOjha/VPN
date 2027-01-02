@@ -6,7 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.freevpn.data.ServerFilterCriteria
 import com.freevpn.data.ServerQualityEvaluator
 import com.freevpn.data.ServerSortOrder
-import com.freevpn.data.ServerSorter
+import com.freevpn.data.UnknownCountry
+import com.freevpn.data.ServerGrouper
 import com.freevpn.data.VpnRepository
 import com.freevpn.data.model.ConnectionStatus
 import com.freevpn.data.model.ScoredServer
@@ -24,10 +25,11 @@ import kotlinx.coroutines.launch
 /**
  * Holds the UI state for the home screen and the server selection screen (MVVM).
  *
- * The user's server selection is restored from persistence when the view model
- * is created, the published server list is loaded once and can be re-fetched on
- * demand, and the selection is reconciled against each fresh list so a stored
- * server that is no longer published is flagged rather than silently replaced.
+ * Nothing is auto-selected: the persisted selection is never applied at startup,
+ * so the UI starts with no server until the user explicitly picks one. The
+ * published list is loaded once and can be re-fetched on demand, and the
+ * selection is reconciled against each fresh list so a stored server that is no
+ * longer published is flagged rather than silently replaced.
  *
  * VPN connection orchestration starts and stops the OpenVPN 3 VPN service and
  * mirrors its published state into [uiState]; the VPN permission flow itself
@@ -73,18 +75,11 @@ class MainViewModel(
                 }
             }
         }
-        viewModelScope.launch {
-            // Restore the persisted server identity before the first list load,
-            // so the home screen can render the restored selection immediately.
-            runCatching { repository.restoreSelection() }
-            _uiState.update {
-                it.copy(
-                    selectedServer = repository.currentServer(),
-                    selectedServerUnavailable = selectionUnavailable(),
-                )
-            }
-            loadServers(isRefresh = false)
-        }
+        // Nothing is auto-selected: the persisted selection is never applied at
+        // startup, so the UI starts with no server until the user explicitly
+        // picks one. The list is fetched once here; the selection screen
+        // re-fetches on every open.
+        loadServers(isRefresh = false)
     }
 
     /**
@@ -109,7 +104,12 @@ class MainViewModel(
                         // server that is no longer published is flagged, never replaced.
                         runCatching { repository.reconcileSelection(result.servers) }
                         _uiState.update {
+                            // Only real published countries are offered as filter
+                            // choices; the no-known-country case stays out of the
+                            // spinner (those servers remain in the list, pinned
+                            // last by the grouper).
                             val countries = result.servers.map { it.country }
+                                .filterNot { UnknownCountry.isUnknown(it) }
                                 .distinct()
                                 .sortedWith(String.CASE_INSENSITIVE_ORDER)
                             // A country filter that is no longer published falls back to "any country".
@@ -184,6 +184,14 @@ class MainViewModel(
         updateFilter { it.copy(country = country) }
     }
 
+    /** Keeps only servers whose name or country contains the search query;
+     *  blank input clears the search. Reuses the existing criteria pipeline. */
+    fun setSearchQuery(query: String?) {
+        val normalized = query?.trim()?.ifEmpty { null }
+        if (_uiState.value.serverFilter.query == normalized) return
+        updateFilter { it.copy(query = normalized) }
+    }
+
     /** Keeps only servers with published ping information. */
     fun setRequirePublishedPing(enabled: Boolean) {
         if (_uiState.value.serverFilter.requirePublishedPing == enabled) return
@@ -238,7 +246,7 @@ class MainViewModel(
     ): List<ScoredServer> {
         val filtered = servers.filter(filter::matches)
         val scored = filtered.map { ScoredServer(it, ServerQualityEvaluator.score(it)) }
-        return ServerSorter.sort(scored, order)
+        return ServerGrouper.group(scored, order)
     }
 
     /** The connection state as published by the VPN service. */

@@ -20,6 +20,9 @@ import com.freevpn.data.model.VpnServer
 data class ServerFilterCriteria(
     /** Exact published country name to keep, or null for "any country". */
     val country: String? = null,
+    /** Substring matched against server name and country (case-insensitive),
+     *  or null/blank when no search is active. */
+    val query: String? = null,
     /** Keep only servers with published ping information. */
     val requirePublishedPing: Boolean = false,
     /** Keep only servers with published speed information. */
@@ -30,12 +33,20 @@ data class ServerFilterCriteria(
     /** True when no filter condition is active (the default, unfiltered state). */
     val isDefault: Boolean
         get() = country == null &&
+            query.isNullOrBlank() &&
             !requirePublishedPing &&
             !requirePublishedSpeed &&
             minUptimeMillis == null
 
     /** Whether [server] satisfies every active condition. */
     fun matches(server: VpnServer): Boolean {
+        val query = this.query?.trim().orEmpty()
+        if (query.isNotEmpty() &&
+            !server.displayName.contains(query, ignoreCase = true) &&
+            !server.country.contains(query, ignoreCase = true)
+        ) {
+            return false
+        }
         if (country != null && !server.country.equals(country, ignoreCase = true)) {
             return false
         }

@@ -243,7 +243,8 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="18dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="12dp"
+        app:layout_constraintBottom_toTopOf="@id/adView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -294,7 +295,7 @@
             android:background="@color/surface_border"
             android:importantForAccessibility="no" />
 
-        <!-- Right side: country + ping/speed metrics -->
+        <!-- Right side: published ping/speed metrics -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -302,19 +303,9 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/serverCountryText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
-            <TextView
                 android:id="@+id/serverDetailText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/select_server_hint"
@@ -322,4 +313,18 @@
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Anchored adaptive AdMob banner below the server card, pinned to the
+          bottom. The AdView is created programmatically (see MainFragment) and
+          added into this container, so its size is the runtime-computed anchored
+          adaptive size; the container collapses when the ad cannot load so no
+          blank space is left behind. -->
+    <FrameLayout
+        android:id="@+id/adView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

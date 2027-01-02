@@ -91,14 +91,32 @@
         app:layout_constraintTop_toBottomOf="@id/listSourceText"
         tools:text="98 servers" />
 
-    <!-- Sort and filter controls for the published list -->
+    <!-- Compact search over server name and country -->
+    <EditText
+        android:id="@+id/searchField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_search_field"
+        android:hint="@string/server_search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:textSize="13sp"
+        app:layout_constraintTop_toBottomOf="@id/listStatusText" />
+
+    <!-- Sort, country and collapsible advanced filters -->
     <LinearLayout
         android:id="@+id/filterBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:orientation="vertical"
-        app:layout_constraintTop_toBottomOf="@id/listStatusText">
+        app:layout_constraintTop_toBottomOf="@id/searchField">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -119,12 +137,31 @@
                 android:layout_weight="1" />
         </LinearLayout>
 
+        <ToggleButton
+            android:id="@+id/advancedFiltersToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_filter_chip"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:text="@string/server_filter_advanced"
+            android:textAllCaps="false"
+            android:textColor="@color/chip_text_color"
+            android:textSize="12sp" />
+
+        <!-- Ping/speed/uptime conditions and Clear; collapsed by default and
+             re-expanded automatically whenever any condition is active. -->
         <LinearLayout
+            android:id="@+id/advancedFilterContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
             <ToggleButton
                 android:id="@+id/pingFilterChip"
@@ -184,19 +221,21 @@
         android:layout_height="wrap_content"
         android:indeterminate="true"
         app:layout_constraintTop_toBottomOf="@id/filterBar"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/adView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Published-server list -->
+    <!-- Published-server list; its bottom stops above the anchored banner so
+         the banner never overlaps the scrollable list. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/serverList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
         android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/filterBar"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/adView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:listitem="@layout/item_vpn_server" />
@@ -209,7 +248,7 @@
         android:gravity="center"
         android:orientation="vertical"
         app:layout_constraintTop_toBottomOf="@id/filterBar"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/adView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -235,5 +274,17 @@
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
     </LinearLayout>
+
+    <!-- Anchored adaptive AdMob banner, pinned to the bottom of the screen.
+         The AdView is created programmatically (see ServerSelectionFragment)
+         and added into this container, so its size is the runtime-computed
+         anchored adaptive size; it never pushes the list or overlaps it. -->
+    <FrameLayout
+        android:id="@+id/adView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

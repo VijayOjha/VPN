@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One published server row. -->
+<!-- One compact published server row: flag and name on the top row, then one
+     meta line with the published ping and speed only. Extra figures are left
+     out so the row stays uncluttered. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,51 +11,43 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="12dp">
 
-    <TextView
-        android:id="@+id/serverNameText"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        tools:ignore="HardcodedText" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/serverHostText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        <TextView
+            android:id="@+id/serverFlagText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:textSize="18sp"
+            tools:ignore="HardcodedText" />
 
-    <TextView
-        android:id="@+id/serverMetricsText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textColor="@color/accent"
-        android:textSize="12sp" />
+        <TextView
+            android:id="@+id/serverNameText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
-    <!-- Config availability derived from the published Base64 config only. -->
+    <!-- Published ping · published speed, one compact line. -->
     <TextView
-        android:id="@+id/serverConfigText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/text_secondary"
-        android:textSize="11sp"
-        tools:text="OpenVPN configuration available" />
-
-    <!-- Precomputed quality estimate; hidden when nothing is published. -->
-    <TextView
-        android:id="@+id/serverQualityText"
+        android:id="@+id/serverMetaText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="@color/text_secondary"
-        android:textSize="11sp"
-        tools:text="Quality estimate: 87/100" />
+        android:textSize="12sp" />
 
 </LinearLayout>

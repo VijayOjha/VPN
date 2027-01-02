@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Google AdMob identifiers. These are Google's official TEST IDs and are
+        safe to ship for development; replace them with your real production
+        App ID and ad-unit IDs before release. They are centralized here (rather
+        than scattered in code/layout XML) so a single swap switches the whole
+        app between test and production IDs.
+    -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_banner_unit_id">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="admob_native_unit_id">ca-app-pub-3940256099942544/2247696110</string>
+</resources>

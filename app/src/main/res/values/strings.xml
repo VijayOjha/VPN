@@ -42,7 +42,7 @@
     <string name="feature_not_available_yet">This feature is not available yet</string>
 
     <!-- Server selection screen -->
-    <string name="server_list_title">Select a server</string>
+    <string name="server_list_title">Select Server</string>
     <string name="server_list_source">Published by VPNGate · listing is not verified</string>
     <string name="server_list_loading">Loading published servers…</string>
     <string name="server_list_empty">No servers are published right now</string>
@@ -53,7 +53,6 @@
     <string name="server_list_count">%1$d servers</string>
     <string name="server_ping_format">%1$s ms</string>
     <string name="server_speed_format">%1$s Mbps</string>
-    <string name="server_sessions_format">%1$s sessions</string>
     <string name="server_not_published">Not published</string>
     <string name="server_country_unknown">Unknown</string>
     <string name="server_row_content_description">Select this server</string>
@@ -68,18 +67,16 @@
     <string name="server_filter_ping">Ping published</string>
     <string name="server_filter_speed">Speed published</string>
     <string name="server_filter_clear">Clear</string>
+    <string name="server_search_hint">Search country or server</string>
+    <string name="server_filter_advanced">Advanced filters</string>
     <string name="server_filter_uptime_any">Any uptime</string>
     <string name="server_filter_uptime_min_1_day">Uptime ≥ 1 day</string>
     <string name="server_filter_uptime_min_7_days">Uptime ≥ 7 days</string>
     <string name="server_filter_uptime_min_30_days">Uptime ≥ 30 days</string>
     <string name="server_list_count_filtered">%1$d of %2$d servers</string>
     <string name="server_list_filtered_empty">No published servers match the current filters</string>
-    <string name="server_quality_format">Quality estimate: %1$d/100</string>
 
-    <!-- Selection persistence and config availability -->
-    <string name="server_config_available">OpenVPN configuration available</string>
-    <string name="server_config_unavailable">Configuration unavailable</string>
-    <string name="server_not_in_published_list">Not in the current published list</string>
+    <!-- Selection persistence -->
     <string name="server_list_clear_selection">Clear selection</string>
 
     <!-- VPN service -->
@@ -87,8 +84,12 @@
     <string name="vpn_service_channel_name">VPN status</string>
     <string name="vpn_notification_connecting">Setting up the VPN…</string>
     <string name="vpn_notification_connected">VPN active</string>
-    <string name="vpn_notification_ipv6_note">IPv6 traffic may bypass the VPN (Android limitation)</string>
+    <string name="vpn_notification_ipv6_note">IPv6 is disabled — this tunnel is IPv4-only</string>
     <string name="vpn_notification_dns_note">No VPN DNS server — DNS may bypass the VPN</string>
     <string name="vpn_notification_error">VPN could not start</string>
     <string name="vpn_notification_disconnect_action">Disconnect</string>
+
+    <!-- AdMob -->
+    <string name="advertisement_label">Advertisement</string>
+    <string name="ad_app_icon_description">App icon</string>
 </resources>

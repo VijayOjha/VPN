@@ -1,11 +1,14 @@
 package com.freevpn.ui
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -15,6 +18,14 @@ import com.freevpn.data.ServerSortOrder
 import com.freevpn.databinding.FragmentServerSelectionBinding
 import kotlinx.coroutines.launch
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.core.view.doOnLayout
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.nativead.NativeAd
 
 /**
  * Lists the publicly published free VPN servers so the user can pick one.
@@ -38,6 +49,11 @@ class ServerSelectionFragment : Fragment() {
      *  caused by our own programmatic selections are ignored. */
     private var syncingFilterControls = false
 
+    /** Anchored adaptive banner pinned to the bottom of the screen. */
+    private var bannerAdView: AdView? = null
+    /** Loaded native ad card appended to the server list; null until loaded. */
+    private var nativeAd: NativeAd? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -56,6 +72,11 @@ class ServerSelectionFragment : Fragment() {
         binding.serverList.layoutManager = LinearLayoutManager(requireContext())
         binding.serverList.adapter = adapter
 
+        // AdMob: anchored banner at the bottom + a native card appended to the
+        // list. Neither touches the server browsing/filtering/selection flow.
+        setupBanner()
+        loadNativeAd()
+
         binding.refreshButton.setOnClickListener { viewModel.loadServers(isRefresh = true) }
         binding.retryButton.setOnClickListener { viewModel.loadServers(isRefresh = true) }
         binding.backButton.setOnClickListener { parentFragmentManager.popBackStack() }
@@ -71,6 +92,28 @@ class ServerSelectionFragment : Fragment() {
             if (!syncingFilterControls) viewModel.setRequirePublishedSpeed(checked)
         }
         binding.clearFiltersButton.setOnClickListener { viewModel.clearServerFilters() }
+
+        // Compact search over country and server name; it reuses the single
+        // existing filter pipeline (no second collection is introduced).
+        binding.searchField.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (syncingFilterControls) return
+                viewModel.setSearchQuery(s?.toString()?.trim()?.ifEmpty { null })
+            }
+        })
+
+        // Advanced ping/speed/uptime filters collapse by default; the section
+        // is re-expanded whenever a condition is active so Clear stays reachable.
+        binding.advancedFiltersToggle.setOnCheckedChangeListener { _, checked ->
+            binding.advancedFilterContainer.visibility = if (checked) View.VISIBLE else View.GONE
+        }
+
+        // Opening the screen always re-fetches the published list, so the
+        // sections and counts reflect current reality instead of a stale
+        // snapshot. A fetch already in flight is not duplicated.
+        viewModel.loadServers(isRefresh = false)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
@@ -140,11 +183,16 @@ class ServerSelectionFragment : Fragment() {
                 val labels = listOf(getString(R.string.server_filter_all_countries)) + state.countryOptions
                 binding.countrySpinner.adapter = buildSpinnerAdapter(labels)
             }
+            // Spinner position 0 is the prepended "All countries" label, so the
+            // country at countryOptions index i lives at spinner position i + 1.
+            // A country missing from the current options falls back to "All".
             val countryPosition = if (state.serverFilter.country == null) {
                 0
             } else {
-                state.countryOptions.indexOfFirst { it.equals(state.serverFilter.country, ignoreCase = true) }
-                    .coerceAtLeast(0)
+                val index = state.countryOptions.indexOfFirst {
+                    it.equals(state.serverFilter.country, ignoreCase = true)
+                }
+                if (index < 0) 0 else index + 1
             }
             binding.countrySpinner.setSelection(countryPosition)
 
@@ -153,6 +201,16 @@ class ServerSelectionFragment : Fragment() {
 
             binding.uptimeFilterSpinner.visibility = if (state.hasUptimeData) View.VISIBLE else View.GONE
             binding.uptimeFilterSpinner.setSelection(uptimePositionFor(state.serverFilter.minUptimeMillis))
+
+            val query = state.serverFilter.query.orEmpty()
+            if (binding.searchField.text.toString() != query) {
+                binding.searchField.setText(query)
+            }
+            // Keep the advanced section (and its Clear button) reachable while
+            // any filter condition is active.
+            if (!state.serverFilter.isDefault) {
+                binding.advancedFiltersToggle.isChecked = true
+            }
         } finally {
             syncingFilterControls = false
         }
@@ -247,8 +305,79 @@ class ServerSelectionFragment : Fragment() {
         else -> 0
     }
 
+    override fun onStart() {
+        super.onStart()
+        bannerAdView?.resume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        bannerAdView?.pause()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        bannerAdView?.destroy()
+        bannerAdView = null
+        nativeAd?.destroy()
+        nativeAd = null
         _binding = null
+    }
+
+    /**
+     * Anchored adaptive banner pinned to the bottom of the screen. The size is
+     * computed from the banner's measured width (in dp) once the view is laid
+     * out, so the ad matches the available width without clipping. Paused on
+     * stop and destroyed with the view.
+     */
+    private fun setupBanner() {
+        // Built programmatically so the size can be the runtime-computed
+        // anchored adaptive size. The XML only declares an empty container
+        // (its id is kept so existing constraints still resolve); an XML
+        // <AdView> would require adSize/adUnitId attributes at inflation.
+        val container = binding.adView
+        val adView = AdView(requireContext())
+        bannerAdView = adView
+        container.addView(
+            adView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+        adView.adUnitId = getString(R.string.admob_banner_unit_id)
+        adView.adListener = object : AdListener() {
+            override fun onAdFailedToLoad(loadAdError: LoadAdError) {
+                // Leave no blank gap when the banner can't load.
+                adView.visibility = View.GONE
+            }
+        }
+        container.doOnLayout {
+            val widthDp = (container.width / resources.displayMetrics.density).toInt()
+            val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                requireContext(), widthDp,
+            )
+            adView.setAdSize(adSize)
+            adView.loadAd(AdRequest.Builder().build())
+        }
+    }
+
+    /**
+     * Loads the native ad card that is appended to the server list once it
+     * arrives. Loading is asynchronous; if it never resolves or the view is
+     * already gone, nothing is shown and the list is unaffected.
+     */
+    private fun loadNativeAd() {
+        val adLoader = AdLoader.Builder(requireContext(), getString(R.string.admob_native_unit_id))
+            .forNativeAd { ad ->
+                if (_binding != null) {
+                    nativeAd = ad
+                    adapter.setNativeAd(ad)
+                } else {
+                    ad.destroy()
+                }
+            }
+            .build()
+        adLoader.loadAd(AdRequest.Builder().build())
     }
 }
